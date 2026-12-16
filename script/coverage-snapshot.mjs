@@ -3,7 +3,7 @@ import { readdir, stat } from 'fs/promises'
 import { join, relative } from 'path'
 
 const projectRoot = join(import.meta.dirname, '..')
-const pinnedNode = 'v24.19.0'
+const pinnedNode = 'v24.22.2'
 
 const areaSpecs = [
   {
@@ -98,15 +98,38 @@ function parseCoverage(text) {
   if (start === -1 || end === -1 || end < start) return null
 
   const rows = []
+  const stack = []
+
   for (const line of text.slice(start, end).split('\n')) {
-    const cleaned = line.replace(/^(?:ℹ|#)\s*/, '').trim()
-    if (!cleaned.includes('|') || /^file\b/i.test(cleaned)) continue
-    const [file, linePct, branchPct, funcsPct] = cleaned
+    const withoutMarker = line.replace(/^(?:ℹ|#)/, '')
+    if (!withoutMarker.includes('|')) continue
+
+    const pipe = withoutMarker.indexOf('|')
+    const namePart = withoutMarker.slice(0, pipe)
+    const name = namePart.trim()
+    if (
+      !name ||
+      /^file\b/i.test(name) ||
+      name.toLowerCase() === 'all files' ||
+      /^-{3,}$/.test(name)
+    ) {
+      continue
+    }
+
+    const indent = (namePart.match(/^ */) || [''])[0].length
+    while (stack.length > 0 && stack[stack.length - 1].indent >= indent) {
+      stack.pop()
+    }
+    stack.push({ indent, name })
+
+    const [linePct = '', branchPct = '', funcsPct = ''] = withoutMarker
+      .slice(pipe + 1)
       .split('|')
       .map(part => part.trim())
-    if (!file || file.toLowerCase() === 'all files') continue
+    if (linePct === '' && branchPct === '' && funcsPct === '') continue
+
     rows.push({
-      path: repoPathFromCoverage(file),
+      path: repoPathFromCoverage(stack.map(entry => entry.name).join('/')),
       line: linePct,
       branch: branchPct,
       funcs: funcsPct,
