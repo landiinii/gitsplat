@@ -1,11 +1,11 @@
 {
-  "name": "github-desktop-build",
+  "name": "gitsplat-build",
   "private": true,
   "repository": {
     "type": "git",
-    "url": "https://github.com/desktop/desktop.git"
+    "url": "https://github.com/landiinii/gitsplat.git"
   },
-  "description": "GitHub Desktop build dependencies",
+  "description": "gitsplat build dependencies",
   "scripts": {
     "cli": "ts-node app/src/cli/main.ts",
     "check:eslint": "tsc -P eslint-rules/",
