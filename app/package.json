@@ -1,13 +1,13 @@
 {
-  "name": "desktop",
-  "productName": "GitHub Desktop",
-  "bundleID": "com.github.GitHubClient",
+  "name": "gitsplat",
+  "productName": "gitsplat",
+  "bundleID": "com.landiinii.gitsplat",
   "companyName": "GitHub, Inc.",
   "version": "3.7.1",
   "main": "./main.js",
   "repository": {
     "type": "git",
-    "url": "https://github.com/desktop/desktop.git"
+    "url": "https://github.com/landiinii/gitsplat.git"
   },
   "description": "Simple collaboration from your desktop",
   "author": {
